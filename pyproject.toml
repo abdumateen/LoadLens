@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loadlens"
+version = "0.1.0"
+description = "Deterministic comprehension-load estimator over evidence-bundle shape"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.21",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+fit = ["scikit-learn>=1.4"]
+study = ["statsmodels>=0.14"]
+dev = ["pytest>=8.0", "ruff>=0.16"]
+
+[project.scripts]
+loadlens = "loadlens.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["loadlens*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# `-p no:agent_qa`: the globally-installed pytest-agent-qa plugin dials out during teardown,
+# which this suite's no-network fixture refuses (correctly). LoadLens is zero-network by
+# design, so the plugin is disabled rather than exempted.
+addopts = "-ra --strict-markers -p no:agent_qa"
+markers = [
+    "unit: fast isolated unit tests",
+    "integration: tests requiring external services; run only when asked for, with -m integration",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "C4", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true

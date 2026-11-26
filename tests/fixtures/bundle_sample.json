@@ -1,0 +1,87 @@
+{
+  "schema_version": "0.1.0",
+  "bundle_id": "sample-2026-03-01-001",
+  "produced_by": "git-hook",
+  "change_id": "9f2c1ab..4de7701",
+  "files_touched": 3,
+  "hunks": 5,
+  "changed_lines": {
+    "added": 120,
+    "removed": 40,
+    "total": 160
+  },
+  "checks": [
+    {
+      "name": "ruff",
+      "kind": "lint",
+      "status": "pass",
+      "duration_ms": 420
+    },
+    {
+      "name": "pytest tests/test_schema.py",
+      "kind": "unit",
+      "status": "fail",
+      "duration_ms": 3150
+    },
+    {
+      "name": "mypy loadlens",
+      "kind": "type",
+      "status": "skipped",
+      "duration_ms": 0
+    }
+  ],
+  "capture_bytes": {
+    "stdout": 48000,
+    "stderr": 16000,
+    "total": 64000,
+    "raw_total": 412000,
+    "cap_per_file": 65536
+  },
+  "failure_classes": [
+    "correctness",
+    "test-gap"
+  ],
+  "unverified_claims": 4,
+  "file_order": [
+    {
+      "path": "loadlens/schema.py",
+      "rank": 0,
+      "added_lines": 90,
+      "removed_lines": 10
+    },
+    {
+      "path": "tests/test_schema.py",
+      "rank": 1,
+      "added_lines": 24,
+      "removed_lines": 30
+    },
+    {
+      "path": "README.md",
+      "rank": 2,
+      "added_lines": 6,
+      "removed_lines": 0
+    }
+  ],
+  "ownership_spread": {
+    "directories": 2,
+    "teams": 1
+  },
+  "provenance": {
+    "agent_id": "claude-code",
+    "model": "claude-sonnet-4-5",
+    "run_id": "run-0001",
+    "started_at": "2026-03-01T09:14:00Z",
+    "ended_at": "2026-03-01T09:41:00Z",
+    "aggregation": "per-commit"
+  },
+  "missing_mask": {
+    "files_touched": false,
+    "hunks": false,
+    "changed_lines": false,
+    "checks": false,
+    "capture_bytes": false,
+    "failure_classes": false,
+    "unverified_claims": false,
+    "file_order": false
+  }
+}
