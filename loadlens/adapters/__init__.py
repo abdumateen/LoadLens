@@ -5,8 +5,20 @@ never render, and never fill a field the source cannot supply — an unknown fie
 in ``missing_mask`` instead. Only ``git-hook`` exists at MVP; comprehende, Parallel Code and
 runrail adapters are deferred until the estimator clears Stage 1.
 
-The ``ADAPTERS`` registry and the ``git_hook`` import land in Phase 3. This marker stays
-import-free until then so ``import loadlens.adapters`` works during scaffold.
+The registry is the seam a caller uses instead of importing a module by name, so adding a
+producer is one dict entry plus one sibling module — never a branch inside an existing adapter.
 """
 
-__all__: list[str] = []
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from loadlens.adapters.git_hook import GitAdapterError, from_git
+from loadlens.schema import Bundle
+
+#: Adapter name (the schema's ``produced_by`` value) to its entry point.
+ADAPTERS: dict[str, Callable[..., Bundle]] = {
+    "git-hook": from_git,
+}
+
+__all__ = ["ADAPTERS", "GitAdapterError", "from_git"]

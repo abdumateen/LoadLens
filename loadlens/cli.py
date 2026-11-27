@@ -19,10 +19,14 @@ from typing import Annotated
 
 import typer
 
+from loadlens.adapters import GitAdapterError, from_git as bundle_from_git
 from loadlens.estimator import CoefficientError, Coefficients, estimate
 from loadlens.features import features
 from loadlens.policy import Decision, apply_decision, decide
 from loadlens.schema import Bundle, SchemaError
+from loadlens.stage1.fit import FitError, fit
+from loadlens.stage1.mine import MineError, mine
+from loadlens.stage1.report import render
 
 app = typer.Typer(
     add_completion=False,
@@ -104,7 +108,22 @@ def from_git(
     out: Annotated[Path | None, typer.Option("--out", help="Write the bundle here.")] = None,
 ) -> None:
     """Normalize a git revision range into a bundle."""
-    _stub(3)
+    try:
+        bundle = bundle_from_git(repo, rev_range, checks=checks)
+    except (GitAdapterError, SchemaError) as exc:
+        typer.echo(f"cannot build bundle: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    if out is None:
+        typer.echo(json.dumps(bundle.to_json(), indent=2))
+        return
+
+    try:
+        bundle.to_path(out)
+    except (OSError, SchemaError) as exc:
+        typer.echo(f"cannot write bundle to {out}: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"wrote {out}")
 
 
 @app.command()
@@ -113,9 +132,30 @@ def stage1(
     out: Annotated[
         Path | None, typer.Option("--out", help="Write the Stage 1 report here (Markdown).")
     ] = None,
+    window_days: Annotated[
+        int, typer.Option("--window-days", help="Days after a commit in which a revert counts.")
+    ] = 30,
+    seed: Annotated[int, typer.Option("--seed", help="Seed for folds and control sampling.")] = 0,
 ) -> None:
     """Mine, fit and report Stage 1; refuses below 100 positives or 40 repos."""
-    _stub(4)
+    try:
+        observations = mine(repos, window_days=window_days, seed=seed)
+        result = fit(observations, window_days=window_days, seed=seed)
+    except (MineError, FitError) as exc:
+        typer.echo(f"cannot run stage 1: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    report = render(result)
+    if out is None:
+        typer.echo(report)
+        return
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(report, encoding="utf-8")
+    except OSError as exc:
+        typer.echo(f"cannot write report to {out}: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"wrote {out}")
 
 
 @study_app.command("run")
