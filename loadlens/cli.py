@@ -8,16 +8,21 @@ non-zero; it never invents thresholds.
 **Scope.** Wiring only. This module must not grow scoring, mining, or rendering logic — those
 live in ``loadlens.estimator``, ``loadlens.stage1`` and ``loadlens.study``.
 
-Phase 0 ships the app and its subcommand signatures so ``loadlens --help`` is real. Each body
-exits non-zero naming the phase that fills it until that phase lands.
+Each subcommand that has not landed yet exits non-zero naming the phase that fills it.
 """
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Annotated
 
 import typer
+
+from loadlens.estimator import CoefficientError, Coefficients, estimate
+from loadlens.features import features
+from loadlens.policy import Decision, apply_decision, decide
+from loadlens.schema import Bundle, SchemaError
 
 app = typer.Typer(
     add_completion=False,
@@ -29,6 +34,10 @@ study_app = typer.Typer(no_args_is_help=True, help="Stage 2 study tooling.")
 app.add_typer(study_app, name="study")
 
 _NOT_YET = "not implemented yet - arrives in phase {phase} of .claude/plans/loadlens.plan.md"
+
+#: Exit code for "scored, but the model is uncalibrated so no decision can be justified".
+#: Distinct from 1 (an error) so a calling script can tell "cannot decide" from "crashed".
+EXIT_UNCALIBRATED = 2
 
 
 def _stub(phase: int) -> None:
@@ -49,7 +58,40 @@ def score(
     ] = False,
 ) -> None:
     """Estimate load for one bundle and print the rendering decision."""
-    _stub(2)
+    try:
+        parsed = Bundle.from_path(bundle)
+    except (OSError, json.JSONDecodeError, SchemaError) as exc:
+        typer.echo(f"cannot read bundle {bundle}: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    if coeffs is None:
+        # No coefficient file is not a scoring error — it is the honest state before Stage 1
+        # has fitted anything. Report the uncalibrated result and exit non-zero so a script
+        # cannot mistake it for a decision.
+        typer.echo(f"bundle                  {parsed.bundle_id}")
+        typer.echo("decision                UNKNOWN_UNCALIBRATED")
+        typer.echo("reason                  no coefficient file supplied; pass --coeffs to score")
+        typer.echo(features(parsed).render())
+        raise typer.Exit(code=EXIT_UNCALIBRATED)
+
+    try:
+        model = Coefficients.from_path(coeffs)
+        estimated = estimate(parsed, model)
+    except CoefficientError as exc:
+        typer.echo(f"cannot score: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    decision = apply_decision(decide(estimated.load, parsed, result=estimated), parsed, model)
+
+    typer.echo(f"bundle                  {parsed.bundle_id}")
+    typer.echo(estimated.render())
+    typer.echo(decision.render())
+    if render and decision.rendered is not None:
+        typer.echo("rendered bundle")
+        typer.echo(json.dumps(decision.rendered.to_json(), indent=2))
+
+    if decision.decision is Decision.UNKNOWN_UNCALIBRATED:
+        raise typer.Exit(code=EXIT_UNCALIBRATED)
 
 
 @app.command("from-git")
