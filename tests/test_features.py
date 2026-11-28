@@ -159,9 +159,7 @@ def test_order_entropy_perfectly_even_spread_is_one() -> None:
     bundle = Bundle(
         bundle_id="even",
         produced_by="custom",
-        file_order=[
-            FileOrderEntry(path=f"f{i}.py", rank=i, added_lines=25) for i in range(4)
-        ],
+        file_order=[FileOrderEntry(path=f"f{i}.py", rank=i, added_lines=25) for i in range(4)],
     )
 
     assert order_entropy(bundle) == pytest.approx(1.0, abs=1e-12)

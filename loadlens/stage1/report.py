@@ -144,9 +144,7 @@ def _verdict_line(result: FitResult, verdict: Verdict) -> str:
                 f"**{Verdict.WEAK}** — {auc_text} sits inside the {STOP_AUC:.2f}-{CLEAR_AUC:.2f} "
                 "band, but the full model has no coefficients to inspect."
             )
-        detail = (
-            f" The largest coefficient is `{dominant.feature}` ({dominant.coefficient:+.4f})"
-        )
+        detail = f" The largest coefficient is `{dominant.feature}` ({dominant.coefficient:+.4f})"
         if not dominant.dominant:
             detail += (
                 f", but it does not dominate `{dominant.runner_up}` by the required "

@@ -147,9 +147,7 @@ class Coefficients:
     def from_json(cls, raw: dict[str, Any]) -> Coefficients:
         """Build from a parsed JSON object. Validation runs in ``__post_init__``."""
         if "features" not in raw or "coefficients" not in raw:
-            raise CoefficientError(
-                "coefficient file must carry both 'features' and 'coefficients'"
-            )
+            raise CoefficientError("coefficient file must carry both 'features' and 'coefficients'")
         names = tuple(str(name) for name in raw["features"])
         n = len(names)
         mean = tuple(float(v) for v in raw.get("mean") or ()) or (0.0,) * n

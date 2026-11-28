@@ -243,9 +243,7 @@ def _fold_of_row(groups: list[str], n_splits: int) -> tuple[list[int], int]:
     """
     unique = sorted(set(groups))
     if len(unique) < 2:
-        raise FitError(
-            f"grouped cross-validation needs at least 2 repositories, got {len(unique)}"
-        )
+        raise FitError(f"grouped cross-validation needs at least 2 repositories, got {len(unique)}")
     n_splits = max(2, min(n_splits, len(unique)))
     assignment = {repo: index % n_splits for index, repo in enumerate(unique)}
     return [assignment[group] for group in groups], n_splits
@@ -493,9 +491,7 @@ def fit(
     dropped = tuple(
         name for name in matrix.feature_names if counts[name] / matrix.n_rows > missing_heavy_rate
     )
-    kept = tuple(
-        index for index, name in enumerate(matrix.feature_names) if name not in dropped
-    )
+    kept = tuple(index for index, name in enumerate(matrix.feature_names) if name not in dropped)
     size_columns = tuple(
         index for index, name in enumerate(matrix.feature_names) if name in SIZE_ONLY_FEATURES
     )

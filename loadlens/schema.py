@@ -303,12 +303,12 @@ class Bundle:
             "hunks": self.hunks,
             "changed_lines": None if self.changed_lines is None else self.changed_lines.to_json(),
             "checks": None if self.checks is None else [c.to_json() for c in self.checks],
-            "capture_bytes": (
-                None if self.capture_bytes is None else self.capture_bytes.to_json()
-            ),
+            "capture_bytes": (None if self.capture_bytes is None else self.capture_bytes.to_json()),
             "failure_classes": self.failure_classes,
             "unverified_claims": self.unverified_claims,
-            "file_order": None if self.file_order is None else [f.to_json() for f in self.file_order],
+            "file_order": None
+            if self.file_order is None
+            else [f.to_json() for f in self.file_order],
             "ownership_spread": self.ownership_spread.to_json(),
             "provenance": self.provenance.to_json(),
             "missing_mask": self.missing_mask.to_json(),
@@ -325,9 +325,13 @@ class Bundle:
             files_touched=_opt_int(raw.get("files_touched")),
             hunks=_opt_int(raw.get("hunks")),
             changed_lines=(
-                None if raw.get("changed_lines") is None else ChangedLines.from_json(raw["changed_lines"])
+                None
+                if raw.get("changed_lines") is None
+                else ChangedLines.from_json(raw["changed_lines"])
             ),
-            checks=None if raw.get("checks") is None else [Check.from_json(c) for c in raw["checks"]],
+            checks=None
+            if raw.get("checks") is None
+            else [Check.from_json(c) for c in raw["checks"]],
             capture_bytes=(
                 None
                 if raw.get("capture_bytes") is None
@@ -453,9 +457,7 @@ class Bundle:
             raise SchemaError("file_order ranks must be non-negative")
         for entry in entries:
             if entry.added_lines < 0 or entry.removed_lines < 0:
-                raise SchemaError(
-                    f"file_order[{entry.path!r}] line counts must be non-negative"
-                )
+                raise SchemaError(f"file_order[{entry.path!r}] line counts must be non-negative")
 
     def _validate_context(self) -> None:
         if self.ownership_spread.directories < 0:

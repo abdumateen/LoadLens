@@ -328,9 +328,7 @@ def escalate(bundle: Bundle, cap: int = DEFAULT_CAPTURE_CAP) -> Bundle:
     return _demote_captures(copy.deepcopy(bundle), cap)
 
 
-def _class_quotas(
-    classes: list[str], failure_classes: list[str], n_files: int
-) -> dict[str, int]:
+def _class_quotas(classes: list[str], failure_classes: list[str], n_files: int) -> dict[str, int]:
     """Apportion ``n_files`` across ``classes`` in proportion to their recorded counts.
 
     Largest-remainder apportionment: floor each exact share, then hand the leftover slots to the
@@ -446,7 +444,9 @@ def split(
     bundle here.
     """
     if depth >= max_depth:
-        logger.debug("split: depth %d reached for %s; not splitting further", depth, bundle.bundle_id)
+        logger.debug(
+            "split: depth %d reached for %s; not splitting further", depth, bundle.bundle_id
+        )
         return [copy.deepcopy(bundle)]
 
     if _distinct_classes(bundle.failure_classes) > 1:
@@ -455,7 +455,9 @@ def split(
         groups = _partition_by_directory(bundle)
 
     if len(groups) < 2:
-        logger.debug("split: %s yields %d group(s); cannot partition", bundle.bundle_id, len(groups))
+        logger.debug(
+            "split: %s yields %d group(s); cannot partition", bundle.bundle_id, len(groups)
+        )
         return [copy.deepcopy(bundle)]
 
     sub_bundles = [
